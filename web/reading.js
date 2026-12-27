@@ -17,7 +17,7 @@ Sun letters|1:3|The article before ر loses its l sound and doubles r. Sun lette
 Moon letters|1:2|In al-ḥamdu the l remains audible before ḥ. Contrast the doubled r of ar-raḥmān.|Keep the l|Double the ḥ
 Light lām|1:1|Listen to the divine name after the i in bismi. After kasra its lām is light.|Light after i|Heavy after i
 Heavy lām|112:1|After the a of huwa the lām of the divine name is heavy. This also happens after u.|Heavy after a|Light after a
-Two kinds of rāʾ|113:2|Listen to the light r with kasra in sharri. Contrast the heavy r with fatḥa in rabbi. Ask about resting rāʾ separately.|Light in sharri|Heavy in sharri
+Two kinds of rāʾ|113:2|Listen to the light r with kasra in sharri. Compare the heavy r in rabbi in the previous verse (113:1). Ask about resting rāʾ separately.|Light in sharri|Heavy in sharri
 A necessary stretch|1:7|In aḍ-ḍāllīn a long ā precedes a doubled l. Count six beats on that ā. Keep them even.|Six counts|One count
 Before a hamza|110:1|In jāʾa the long vowel and hamza share a word. Follow the reciter’s extended madd, longer than two counts.|Same word|Separate words
 Across a word boundary|108:1|In innā aʿṭaynāka the stretch comes before a hamza in the next word. Match the model when linking.|Separate words|Same word
@@ -51,7 +51,7 @@ Al-Māʿūn|107:1-3|Find the doubled dh in yukadhdhibu and keep the final m clea
 Al-Māʿūn|107:4-7|Compare the plural endings and mark where the long vowels change.|107:5:2 they
 Quraysh|106:1-2|Move smoothly through the glides in Quraysh and ṣayf.|106:2:2 journey
 Quraysh|106:3-4|Find two places where one m merges into another. Contrast min khawf.|106:3:4 the House
-Al-Fīl|105:1-2|Read each opening question. Check the two sounds of k and q in your review.|105:1:3 how
+Al-Fīl|105:1-2|Read the opening of each question. Find alam in both verses, then listen for the k in kayfa and kaydahum.|105:1:3 how
 Al-Fīl|105:3-5|Listen to m before b in verse 4. Give the nasal sound time before releasing b.|105:3:3 birds
 Al-Humazah|104:1-3|At each verse end listen for how the final sound changes. Watch the repeated wealth word.|104:2:2 collected
 Al-Humazah|104:4-6|Find the tiny m in verse 4. Listen for the h when stopping on round tāʾ.|104:6:1 fire
@@ -65,7 +65,7 @@ Al-ʿĀdiyāt|100:6-8|Hold the nasal sound in inna. Identify the pronoun followi
 Al-ʿĀdiyāt|100:9-11|Contrast the q in graves with the ṣ in chests. Finish the long vowels smoothly.|100:9:7 the graves
 Az-Zalzalah|99:1-3|Let the z buzz without adding a vowel in the repeated root of verse 1.|99:1:3 the earth
 Az-Zalzalah|99:4-6|Find the two long words beginning with yawm. Use the reciter’s pauses.|99:4:1 on that day
-Az-Zalzalah|99:7-8|Read both lines directly from the script. Identify the one word that changes.|99:7:5 good
+Az-Zalzalah|99:7-8|Read both lines directly from the script. Compare the first word of each line, then find the contrast between good and evil.|99:7:5 good
 Al-Qadr|97:1-2|Read the repeated night phrase. Keep q deep and release the resting d gently.|97:1:4 night
 Al-Qadr|97:3-5|Check the merge before min and the clear n before hamza in verse 3.|97:3:6 month
 At-Tīn|95:1-4|Read the short openings in sequence. Compare the long vowels in tīn and zaytūn.|95:3:2 the city

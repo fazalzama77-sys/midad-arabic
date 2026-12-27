@@ -70,7 +70,7 @@ public final class MainActivity extends Activity {
         }
         WebSettings ws = web.getSettings();
         ws.setJavaScriptEnabled(true);
-        ws.setUserAgentString(ws.getUserAgentString()+" MidadAndroid/1.1");
+        ws.setUserAgentString(ws.getUserAgentString()+" MidadAndroid/1.2");
         ws.setDomStorageEnabled(true);
         ws.setAllowFileAccess(false);
         ws.setAllowContentAccess(false);
@@ -111,6 +111,12 @@ public final class MainActivity extends Activity {
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
                 if (local(uri)) return false;
+                if ("midad".equals(uri.getScheme()) && request.isForMainFrame() && request.hasGesture()
+                        && view.getUrl()!=null && local(Uri.parse(view.getUrl()))) {
+                    if ("midad://cache/clear".equals(uri.toString())) view.clearCache(true);
+                    else reminder(uri);
+                    return true;
+                }
                 if (request.isForMainFrame() && "https".equals(uri.getScheme())) {
                     try { startActivity(new Intent(Intent.ACTION_VIEW,uri)); }
                     catch (android.content.ActivityNotFoundException ex) {
@@ -156,8 +162,34 @@ public final class MainActivity extends Activity {
         });
         web.loadUrl(LEGACY);
     }
+    private String studyTime;
+    private int studyDays;
+    private void reminder(Uri uri) {
+        if(studyTime!=null)return;
+        String command=uri.toString();
+        if(command.equals("midad://reminder/off")){
+            studyTime="00:00";studyDays=0;
+        }else if(command.matches("midad://reminder/([01][0-9]|2[0-3]):[0-5][0-9]/[0-9]{1,3}")){
+            int mask=Integer.parseInt(uri.getLastPathSegment());
+            if(mask<1 || mask>127)return;
+            studyTime=uri.getPathSegments().get(0);studyDays=mask;
+            if(Build.VERSION.SDK_INT>=33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED){
+                requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},13);
+                return;
+            }
+        }else return;
+        saveReminder(true);
+    }
+    private void saveReminder(boolean allowed){
+        int minute=60*Integer.parseInt(studyTime.substring(0,2))+Integer.parseInt(studyTime.substring(3));
+        boolean set=StudyReminder.configure(this,minute,allowed?studyDays:0);
+        String status=set?"saved":studyDays==0?"off":"denied";
+        web.evaluateJavascript("if(typeof reminderResult==='function')reminderResult('"+studyTime+"',"+studyDays+",'"+status+"')",null);
+        studyTime=null;
+    }
     @Override public void onRequestPermissionsResult(int code,String[] permissions,int[] results) {
         super.onRequestPermissionsResult(code, permissions, results);
+        if(code==13 && studyTime!=null)saveReminder(results.length==1 && results[0]==PackageManager.PERMISSION_GRANTED);
         if (code==12 && pending!=null) {
             if (results.length==1 && results[0]==PackageManager.PERMISSION_GRANTED)
                 pending.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});

@@ -12,7 +12,7 @@ Long ū|Ḍamma before vowel wāw gives two counts of ū. Keep your lips rounded
 Two glides|After fatḥa, a resting yāʾ or wāw makes a glide. Move smoothly through the two sounds.|بَيْت bayt,يَوْم yawm,خَوْف khawf,خَيْر khayr|1:4:2
 Shadda · two consonants|A little w doubles the consonant. Close on the first half and release it with the written vowel.|رَبِّ rab-bi,إِنَّ in-na,عَلَّمَ ʿal-la-ma,ثُمَّ thum-ma|1:2:3
 Tanwīn · final n|Double vowel marks add n in connected reading. Stops have different rules. In recitation this n can merge with the next sound.|بَابٌ bā-bun,بَابًا bā-ban,بَابٍ bā-bin|97:3:3
-Lām and alif|A joined lām and alif can look like a single shape. Read them as lā. Find both in the longer forms.|لَا lā,بِلَا bi-lā,سَلَام sa-lām,كَلَام ka-lām|97:5:1
+Lām and alif|A joined lām and alif can look like a single shape. Read them as lā. Find both in the longer forms.|لَا lā,بِلَا bi-lā,سَلَام sa-lām,كَلَام ka-lām|2:2:3
 Two kinds of hamza|أ and إ have a pronounced catch. Connecting hamza ٱ sounds at a fresh start and drops in a link. Listen after wa.|أَنَا a-nā,إِلَى i-lā,وَٱلْبَيْت wa-l-bayt|114:6:3
 The definite article|With a moon letter, pronounce the l in al-. With a sun letter the next consonant doubles. Compare moon and sun.|الْقَمَر al-qa-mar,الشَّمْس ash-shams,النَّاس an-nās,الْبَيْت al-bayt|114:2:2
 Round tāʾ and final ā|At a stop ة usually sounds like a gentle h. In a link its t returns. Final ى with a preceding fatḥa can mark ā.|رَحْمَة raḥ-mah,رَحْمَةٌ raḥ-ma-tun,هُدَى hu-dā,عَلَى ʿa-lā|2:5:2
@@ -33,7 +33,7 @@ He and one|A complete Arabic statement can have no spoken “is”. Find the pro
 A negative in the past|Lam negates the following verb. Compare the vowels of the active and passive forms.|112:3:1 did not,112:3:2 beget,112:3:4 be begotten
 Seeking refuge|The first verb starts with a hamza for I. The prefix bi- links it to the next noun.|113:1:2 I seek refuge,113:1:3 in the Lord,113:1:4 the daybreak
 A short preposition|Min points to a source. The next noun has a short i ending in this phrase.|113:2:1 from,113:2:2 evil,113:2:4 He created
-Repeated endings|Read the first word of each line in 114 verses 1–3. Each title is followed by the people.|114:2:1 King,114:3:1 God,114:3:2 the people
+Repeated endings|Find bi-rabbi in 114:1, then malik and ilāh in 114:2–3. Each title is followed by “the people”.|114:2:1 King,114:3:1 God,114:3:2 the people
 Who does what|The first word introduces a description. Look for the y at the start of the verb.|114:5:1 the one who,114:5:2 whispers,114:5:4 chests
 Inside a phrase|Fī stands on its own. The following noun often ends in a short i sound.|114:5:3 in,111:5:2 her neck,111:5:3 a rope
 Your and our|The suffix -ka addresses one male. Find it in a verb and a noun.|108:1:1 indeed We,108:1:2 granted you,108:2:2 to your Lord

@@ -4,7 +4,7 @@ $bt = "$env:ANDROID_HOME\build-tools\35.0.0"
 $android = "$env:ANDROID_HOME\platforms\android-35\android.jar"
 $java = "$env:JAVA_HOME\bin"
 $env:Path = "$java;$env:Path"
-$release = 'Midad-1.1.0.apk'
+$release = 'Midad-1.2.0.apk'
 function Invoke-BuildStep($tool) {
     & $tool @args
     if ($LASTEXITCODE -ne 0) {throw "Build failed in $tool"}
@@ -13,7 +13,7 @@ New-Item -Force -ItemType Directory build/res/drawable,build/classes,build/dex |
 Copy-Item web/icon192.png build/res/drawable/icon.png
 Invoke-BuildStep "$bt\aapt2.exe" compile --dir build/res -o build/res.zip
 Invoke-BuildStep "$bt\aapt2.exe" link -o build/base.apk -I $android --manifest android/AndroidManifest.xml -A web build/res.zip
-Invoke-BuildStep "$java\javac.exe" -encoding UTF-8 --release 8 -classpath $android -d build/classes android/MainActivity.java
+Invoke-BuildStep "$java\javac.exe" -encoding UTF-8 --release 8 -classpath $android -d build/classes android/MainActivity.java android/StudyReminder.java
 Invoke-BuildStep "$java\jar.exe" cf build/app.jar -C build/classes .
 Invoke-BuildStep "$bt\d8.bat" --lib $android --output build/dex --min-api 26 build/app.jar
 Invoke-BuildStep "$java\jar.exe" uf build/base.apk -C build/dex classes.dex

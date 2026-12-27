@@ -5,3 +5,11 @@ node_modules/
 *.keystore
 *.properties
 *.idsig
+.env
+.env.*
+signing.txt
+*.pem
+*.p12
+*.pfx
+*.key
+credentials.json

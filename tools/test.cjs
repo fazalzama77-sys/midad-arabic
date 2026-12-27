@@ -48,7 +48,9 @@ const checks=await p.evaluate(()=>{
    if(document.body.scrollWidth>innerWidth)overflow.push([i,d.day]);
    if(document.body.innerText.includes('undefined'))throw Error('undefined '+d.day);
   }
-  for(let q of quiz){
+  for(let [index,q] of quiz.entries()){
+   jump(index);
+   if(document.querySelectorAll('.option').length!==q.options.length)throw Error('Missing option '+d.day);
    if(new Set(q.options).size<2||!q.options[q.correct]||q.options.includes(undefined))throw Error('Bad question '+d.day+JSON.stringify(q));
    qcount++
   }

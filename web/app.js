@@ -25,12 +25,18 @@ function topbar(){
 }
 function midadBack(){
  if(dialog.open){dialog.close();return true}
- if(step>=0||deck){go(tab,true);return true}
+ if(step>=0||deck){leaveStudy();return true}
  if(tab===3&&library!==0){library=0;render();scrollTo(0,0);return true}
  if(tab||d!==current()){go(0);return true}
  return false
 }
+let parentScroll=0,deckNumber=-1;
+function leaveStudy(){
+ const y=parentScroll;
+ go(tab,true);window.scrollTo(0,y)
+}
 function go(n,keep=false){
+ if(history.state?.midadStudy)history.replaceState(null,'');
  closeMedia();dialog.close();tab=n;step=-1;deck='';spot=0;
  if(!keep){d=current();phase=d.phase;library=0}
  topbar();render();window.scrollTo(0,0)
@@ -40,7 +46,23 @@ function render(){
  if(step>=0||deck){session();return}
  main.innerHTML=[home,pathPage,practice,libraryPage,dashboard][tab]();
 }
-function day(n){d=course[n-1];go(0,true)}
+function nextActivity(lesson){
+ if(S.resume?.day===lesson.day&&[0,1,2,3].includes(S.resume.step)&&!stages(lesson).includes(S.resume.step))return S.resume.step;
+ return [0,1,2,3].find(i=>!stages(lesson).includes(i))??0
+}
+function resumeLesson(){
+ const last=course[S.resume?.day-1];
+ return last&&!done(last)?last:current()
+}
+function day(n,activity){
+ d=course[n-1];start(activity??nextActivity(d))
+}
+function enterStudy(){
+ if(step>=0||deck)return;
+ parentScroll=scrollY;
+ if(!isAndroidApp&&!history.state?.midadStudy)history.pushState({midadStudy:true},'')
+}
+window.addEventListener('popstate',()=>{if(step>=0||deck)leaveStudy()});
 function activities(){
  let first=d.day===1,had=d.cards[0].had;
  return [
@@ -51,14 +73,14 @@ function activities(){
  ]
 }
 function home(){
- const next=[0,1,2,3].find(i=>!stages(d).includes(i))??0;
+ const next=nextActivity(d);
  return `<section class="hero"><div class="copy"><div class="eyebrow"><span>Day ${d.day} of 180</span><i></i>${phases[d.phase]}</div>
- <h1>${d.title}</h1><p>${d.goal}</p><div class="heroactions">${btn('start('+next+')',(done(d)?'Review lesson':stages(d).length?'Resume lesson':'Start lesson')+ic('arrow-right'),'primary')}${ic('clock-3',17)} 20 min</div></div></section>
+ <h1>${d.title}</h1><p>${d.goal}</p><div class="heroactions">${btn('start('+next+')',(done(d)?'Review lesson':stages(d).length||S.resume?.day===d.day?'Resume lesson':'Start lesson')+ic('arrow-right'),'primary')}${ic('clock-3',17)} 20 min</div></div></section>
  <div class="orientation">${btn('tour(0)',ic('circle-help',18)+' New here? Take the tour','text')}${btn('go(4)',ic('goal',18)+' My progress','text')}</div><div class="columns"><section><div class="between heading"><h2>Today’s activities</h2><span>${stages(d).length} of 4 complete</span></div>
  <div class="activities">${activities().map(([icon,name,sub,m],i)=>btn('start('+i+')',
  '<span class="tile t'+i+'">'+ic(stages(d).includes(i)?'circle-check-big':icon,24)+'</span><span class="rowtext"><strong>'+name+'</strong><small>'+sub+'</small></span><span class="mins">'+m+' min</span>'+ic('chevron-right',19),'row'+(stages(d).includes(i)?' finished':''))).join('')}</div></section>
  <aside>${weekly()}${spotlight()}</aside></div>
- ${d!==current()?btn('go(0)','Return to my current lesson '+ic('arrow-right'),'text'):''}
+ ${d!==current()?btn('day(current().day)','Return to my current lesson '+ic('arrow-right'),'text'):''}
  <footer>${btn('about()',ic('circle-help',16)+' How to study','text')}${btn('go(1)','View learning path '+ic('arrow-right',16),'text')}</footer>`
 }
 function weekly(){
@@ -91,14 +113,14 @@ function practice(){
 function openDeck(n,i=0){
  active=[alphabet,words,S.mistakes.map(id=>uniqueCards[id]),S.saved.map(id=>uniqueCards[id])][n].filter(Boolean);
  if(!active.length)return toast(n===2?'Missed quiz cards will appear here.':'Tap the bookmark on a lesson card to save it.');
- deck=['Letter sounds','Word cards','Review mistakes','Saved cards'][n];pos=i;step=-1;render();scrollTo(0,0)
+ enterStudy();closeMedia();deckNumber=n;reveal=false;deck=['Letter sounds','Word cards','Review mistakes','Saved cards'][n];pos=Math.min(i,active.length-1);step=-1;render();scrollTo(0,0)
 }
 function libraryPage(){
  const pages=['Reading room','Tajweed','Study guide'];
  return heading('Library','Revisit a passage, look up a rule or find a teacher checkpoint.')+
  '<div class="tabs">'+pages.map((t,i)=>btn('library='+i+';render()',t,library===i?'primary':'')).join('')+'</div>'+
- (library===0?'<h2>Quran & Hadith</h2><p>Open a passage to read it in its lesson.</p>'+course.filter(x=>x.phase>=4).map(x=>btn('day('+x.day+')','<span>Day '+x.day+'</span><strong>'+x.title+(x.cards[0].had?' · Nawawi '+x.cards[0].had:'')+'</strong>'+ic('chevron-right',17),'dayrow')).join(''):
- library===1?rules.map(([name,ref,tip],i)=>'<details><summary>'+name+'</summary><p>'+tip+'</p>'+btn('day('+(61+i)+')','Practise '+ref+' '+ic('arrow-right'),'text')+'</details>').join(''):guide())
+ (library===0?'<h2>Quran & Hadith</h2><p>Open a passage to read it in its lesson.</p>'+course.filter(x=>x.phase>=4).map(x=>btn('day('+x.day+',0)','<span>Day '+x.day+'</span><strong>'+x.title+(x.cards[0].had?' · Nawawi '+x.cards[0].had:'')+'</strong>'+ic('chevron-right',17),'dayrow')).join(''):
+ library===1?rules.map(([name,ref,tip],i)=>'<details><summary>'+name+'</summary><p>'+tip+'</p>'+btn('day('+(61+i)+',0)','Practise '+ref+' '+ic('arrow-right'),'text')+'</details>').join(''):guide())
 }
 function guide(){return `<article class="panel prose"><h2>How to study</h2>${btn('tour(0)',ic('circle-play')+' Take the tour','text')}${manual()}<p>Begin on Day 1. Study once on each available day. At 5, 6 or 7 days per week, 180 lessons take about 36, 30 or 26 weeks. Skip a busy day and resume where you stopped. No catch-up session is needed.</p>
 <h3>Keep it to 20 minutes</h3><p>Spend 5 minutes recalling and learning, 5 listening or reading, 6 speaking and 4 checking. The timer counts active lesson time. When time is up, stop and resume tomorrow. During recall, revisit material from 1, 3, 7, 14 and 30 lessons ago.</p>
@@ -111,6 +133,6 @@ function guide(){return `<article class="panel prose"><h2>How to study</h2>${btn
 function modal(html){dialog.innerHTML=iconBtn('dialog.close()','x','Close','close')+html;dialog.showModal();dialog.scrollTop=0}
 function about(){modal(guide())}
 function settings(){
- modal('<h2>Study settings</h2><h3>Days per week</h3><div class="tabs">'+[5,6,7].map(n=>btn('S.goal='+n+';updateSettings()',n+' days',S.goal===n?'primary':'')).join('')+'</div><p>Finish in about '+Math.ceil((180-course.filter(done).length)/S.goal)+' weeks at this pace. Each day takes up to 20 minutes.</p><h3>Arabic text size</h3><div class="tabs">'+[false,true].map(x=>btn('S.large='+x+';updateSettings()',x?'Large':'Standard',S.large===x?'primary':'')).join('')+'</div><h3>On this device</h3><p>Your progress stays in this browser or app. Website and APK progress are separate. Recordings are temporary and stay on this device. Streaming and the first web sound check need internet.</p>'+btn('about()',ic('circle-help')+' Study guide & sources','text'))
+ modal('<h2>Study settings</h2><h3>Days per week</h3><div class="tabs">'+[5,6,7].map(n=>btn('S.goal='+n+';updateSettings()',n+' days',S.goal===n?'primary':'')).join('')+'</div><p>Finish in about '+Math.ceil((180-course.filter(done).length)/S.goal)+' weeks at this pace. Each day takes up to 20 minutes.</p><h3>Arabic text size</h3><div class="tabs">'+[false,true].map(x=>btn('S.large='+x+';updateSettings()',x?'Large':'Standard',S.large===x?'primary':'')).join('')+'</div><h3>On this device</h3><p>Your progress stays in this browser or app. Website and APK progress are separate. Recordings are temporary and stay on this device. Streaming and the first web sound check need internet.</p>'+reminderControls()+'<section class="reminder"><h3>Storage</h3><p>Refresh offline lessons and remove downloaded sound checker files. Your study records stay here.</p>'+btn('cachePrompt()','Clear cache','secondary')+'</section><br>'+'<div class="between">'+btn('about()',ic('circle-help')+' Study guide & sources','text')+btn('dialog.close()','Done','primary')+'</div>')
 }
 function updateSettings(){save();topbar();if(step<0&&!deck)render();settings()}

@@ -83,4 +83,16 @@ nav{gap:22px}
  .android nav button,nav button{font-size:10px;gap:0}
  .android nav .navIcon,nav .navIcon{height:26px}
 }
+.sessionTitle.text{display:flex;min-height:44px;text-align:left;line-height:1.4}
+.sessionTitle svg{flex-shrink:0}
+dialog{max-height:90dvh;overscroll-behavior:contain}
+body:has(dialog[open]){overflow:hidden}
+.reminder{border-top:1px solid #dce6df;margin:20px 0 0}
+.reminder input[type=time]{margin-left:8px;font:inherit;padding:9px;border:1px solid #9cafa8;border-radius:9px;background:white;color:inherit}
+.weekdays{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin:14px 0}
+.weekdays label{display:flex;flex-direction:column-reverse;align-items:center;gap:5px;cursor:pointer;font-size:12px;font-weight:700;padding:7px 0;background:#f1f6f3;border-radius:8px}
+.weekdays input{accent-color:var(--green);width:18px;height:18px;margin:0}
+.reminder .text{padding:10px}
+#reminderStatus{color:var(--green);font-size:14px}
+.unit{scroll-margin-top:95px}
 

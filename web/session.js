@@ -1,17 +1,23 @@
 let reveal=false,marked=false;
+S.retakes??={};
+function answers(){return (marked?S.retakes:S.tests)[d.day]??={}}
+function rememberCard(){
+ if(!marked)S.resume={day:d.day,step};
+ S.positions[stepKey()]=pos;save()
+}
 const stepKey=()=>d.day+'-'+step;
 function recall(d){
  return [1,3,7,14,30].map(n=>course[d.day-n-1]).filter(Boolean).map(item=>({item,c:item.gloss||item.cards[d.day%item.cards.length]}))
 }
 function start(i){
- closeMedia();deck='';step=i;marked=stages(d).includes(step);active=d.cards;reveal=false;
- if(i===3){quiz=questions(d);if(marked)delete S.tests[d.day]}
- pos=marked?0:(S.positions[stepKey()]||0);
+ enterStudy();closeMedia();deck='';step=i;marked=stages(d).includes(step);active=d.cards;reveal=false;
+ if(i===3)quiz=questions(d);
+ pos=Math.max(0,Math.min(S.positions[stepKey()]||0,(i===3?quiz:active).length-1));rememberCard();
  render();scrollTo(0,0)
 }
 function jump(i){
- closeMedia();pos=i;reveal=false;
- if(!deck){S.positions[stepKey()]=i;save()}
+ closeMedia();pos=i;reveal=false;window.scrollTo(0,0);
+ if(!deck)rememberCard();
  render()
 }
 function tick(){
@@ -25,9 +31,13 @@ function tick(){
 }
 const timeLabel=()=>{let n=Math.max(0,1200-(S.times[dateKey()]||0));return pad(Math.floor(n/60),2)+':'+pad(n%60,2)};
 setInterval(tick,1000);
+function lessonMenu(){
+ const options=activities().map(([icon,label,,minutes],i)=>btn('dialog.close();start('+i+')',ic(stages(d).includes(i)?'circle-check-big':icon)+'<span class="rowtext">'+label+'</span><small>'+minutes+' min</small>','row')).join('');
+ modal('<h2>Day '+d.day+'</h2><h3>'+d.title+'</h3><p>'+d.goal+'</p><div class="activities">'+options+'</div>')
+}
 function session(){
  const c=active[pos],test=step===3,number=test?quiz.length:active.length;
- const header='<div class="between sessionbar">'+btn('go(tab,true)',ic('arrow-left',18)+(deck?'Practice':'Day '+d.day),'text')+'<strong>'+(deck||'Activity '+(step+1)+' of 4')+'</strong>'+(deck?'':('<span class="clock">'+ic('timer',16)+'<span id="timer">'+timeLabel()+'</span></span>'))+'</div>';
+ const header='<div class="between sessionbar">'+btn('leaveStudy()',ic('arrow-left',18)+['Today','Path','Practice','Library','Progress'][tab],'text')+'<strong>'+(deck||'Day '+d.day+' · '+(step+1)+'/4')+'</strong>'+(deck?'':('<span class="clock">'+ic('timer',16)+'<span id="timer">'+timeLabel()+'</span></span>'))+'</div>';
  const task=deck||activities()[step][1];
  const instructions=[
  d.focus,
@@ -38,9 +48,9 @@ function session(){
  let sub=deck?'Read aloud first, then reveal the answer.':instructions[step];
  let body=test?quizView():study(c);
  let previous=pos>0?btn('jump('+(pos-1)+')',ic('chevron-left',18)+' Back','secondary'):'<span></span>';
- let forward=pos+1<number?btn('jump('+(pos+1)+')','Next '+ic('arrow-right',18),'primary'):btn(deck?'go(2,true)':'complete()',deck?'End practice':test?'See results':'Finish activity','primary');
- if(test&&S.tests[d.day]?.[pos]===undefined)forward='<button class="primary" disabled>Choose an answer</button>';
- main.innerHTML='<section class="study">'+header+'<progress value="'+(pos+1)+'" max="'+number+'"></progress><div class="between"><h2>'+task+'</h2><small>'+(pos+1)+' / '+number+'</small></div><p>'+sub+'</p>'+
+ let forward=pos+1<number?btn('jump('+(pos+1)+')','Next '+ic('arrow-right',18),'primary'):btn(deck?'leaveStudy()':'complete()',deck?'End practice':test?'See results':'Finish activity','primary');
+ if(test&&answers()[pos]===undefined)forward='<button class="primary" disabled>Choose an answer</button>';
+ main.innerHTML='<section class="study">'+header+'<progress value="'+(pos+1)+'" max="'+number+'"></progress>'+(deck?'':btn('lessonMenu()',d.title+(marked?' · Review':'')+ic('chevron-down',16),'sessionTitle text'))+'<div class="between"><h2>'+task+'</h2><small>'+(pos+1)+' / '+number+'</small></div><p>'+sub+'</p>'+
  (step===0&&pos===0&&d.day>1?revision():'')+body+'<div class="between controls">'+previous+forward+'</div></section>'
 }
 function revealNotes(){
@@ -52,7 +62,7 @@ function revision(){
  return '<details class="recall" open><summary>Warm up · Recall '+recall(d).length+' past item'+(recall(d).length===1?'':'s')+'</summary><p>Give yourself two minutes. Read each item first, then tap it to check.</p>'+recall(d).map(({item,c})=>'<details><summary>Day '+item.day+' '+ar(c.ar,c.ref?'q':'')+'</summary><p>'+c.label+' · '+c.note+'</p>'+soundButtons(c)+'</details>').join('')+'</details>'
 }
 function soundButtons(c){
- if(c.had&&d.cards.includes(c))return '<p>'+external('https://www.farhathashmi.com/hadith-section/arbain-nawawi/hadith-audios/','Hear Hadith '+c.had+' on the publisher’s site')+'</p>';
+ if(c.had)return '<p>'+external('https://www.farhathashmi.com/hadith-section/arbain-nawawi/hadith-audios/','Hear Hadith '+c.had+' on the publisher’s site')+'</p>';
  if(!c.url)return '';
  const i=register(c);
  const label=c.word?'Hear verse · word '+c.word.split(':')[2]:'Listen';
@@ -82,7 +92,7 @@ function forms(c){
 }
 function rate(i,b){if(!i){const id=cardKey(active[pos]);if(!S.mistakes.includes(id))S.mistakes.push(id);toast('Added to Practice → Review mistakes')}S.ratings[d.day+'-'+pos]=i;save();b.parentNode.querySelectorAll('button').forEach((e,j)=>e.className=j===i?'listen':'secondary')}
 function bookmark(id,b){let i=S.saved.indexOf(id);if(i===-1)S.saved.push(id);else S.saved.splice(i,1);save();b.classList.toggle('saved');toast(i===-1?'Saved to Practice':'Removed from saved cards')}
-function mastered(id){S.mistakes=S.mistakes.filter(x=>x!==id);save();if(!S.mistakes.length)go(2);else openDeck(2,Math.min(pos,S.mistakes.length-1))}
+function mastered(id){S.mistakes=S.mistakes.filter(x=>x!==id);save();if(!S.mistakes.length)leaveStudy();else openDeck(2,Math.min(pos,S.mistakes.length-1))}
 function questions(lesson){
  const out=[],items=lesson.gloss?[lesson.gloss]:lesson.cards;
  function make(c,field,k){
@@ -113,7 +123,7 @@ function questions(lesson){
  return out
 }
 function quizView(){
- const q=quiz[pos],choice=S.tests[d.day]?.[pos],answered=choice!==undefined;
+ const q=quiz[pos],choice=answers()[pos],answered=choice!==undefined;
  const prompt=q.ear?(q.c.word?'Which word is at the indicated position in this verse?':'Listen, then choose what you heard.'):q.rule?'Which cue matches “'+d.title+'”?':q.end?'Which word finishes this reading?':q.field==='ar'?'Choose the Arabic for':q.c.letter?'Which letter is this?':q.c.drill?'How do you read this?':'What does this mean here?';
  const value=q.end?q.c.ar.split(' ').slice(0,-1).join(' ')+' …':q.c.ar;
  return '<div class="panel question"><strong>'+prompt+'</strong>'+(q.ear?soundButtons(q.c):q.field==='ar'?'<h2>'+q.c.label+'</h2>':ar(value,q.c.ref?'q':''))+
@@ -122,23 +132,31 @@ function quizView(){
  (answered?'<p><strong>'+(choice===q.correct?'Correct.':'Review the green answer.')+'</strong> '+q.c.note+'</p>':'')+'</div>'
 }
 function answer(i){
- const results=S.tests[d.day]??={};if(results[pos]!==undefined)return;
+ const results=answers();if(results[pos]!==undefined)return;
  results[pos]=i;const id=cardKey(quiz[pos].c);
  stopSound();if(i!==quiz[pos].correct&&!S.mistakes.includes(id))S.mistakes.push(id);
  save();render()
 }
 function complete(){
  if(step===3){
-  const missing=quiz.findIndex((q,i)=>S.tests[d.day]?.[i]===undefined);if(missing>=0)return jump(missing)
+  const missing=quiz.findIndex((q,i)=>answers()[i]===undefined);if(missing>=0)return jump(missing);
+  if(marked){S.tests[d.day]=answers();delete S.retakes[d.day]}
  }
  closeMedia();(S.steps[d.day]??=[]);if(!marked)S.steps[d.day].push(step);
+ if(S.resume?.day===d.day&&S.resume.step===step)delete S.resume;
  delete S.positions[stepKey()];S.history[dateKey()]=true;save();
  let score=step===3?quiz.filter((q,i)=>q.correct===S.tests[d.day][i]).length+' / '+quiz.length+' correct. Missed items are in Practice.':'';
  const next=[0,1,2,3].find(i=>!stages(d).includes(i));
+ if(next!==undefined){S.resume={day:d.day,step:next};save()}
  if(next===undefined||step===3){
- modal('<h2>'+(done(d)?'Day '+d.day+' complete':'Check complete')+'</h2><p>'+score+'</p><p>'+(done(d)?course.every(done)?'You finished the course. Ask your teacher to assess a new Quran passage and Hadith.':'Rest for today. Your next lesson is Day '+current().day+'.':'Your other activities are still available.')+'</p>'+btn('go(0,'+!done(d)+')','Back to Today','primary'));
- dialog.oncancel=()=>{dialog.oncancel=null;go(0,!done(d))};
- dialog.onclose=()=>{dialog.oncancel=null;dialog.onclose=null;if(step>=0)go(0,!done(d))}
+ const completeDay=done(d);
+ const summary=completeDay?(course.every(done)?'You finished the course. Read a fresh passage with your teacher.':'Rest for today. Your next lesson is Day '+current().day+'.'):'Activity '+(next+1)+' is still open.';
+ const origin=tab;
+ if(completeDay&&origin===0)go(0);else leaveStudy();
+ modal('<h2>'+(completeDay?'Day '+d.day+' complete':'Check complete')+'</h2><p>'+score+'</p><p>'+summary+'</p>'+
+ (completeDay?btn('dialog.close()','Back to '+navs[origin],'primary'):btn('dialog.close();start('+next+')','Continue lesson','primary')));
+
+
  }else start(next)
 }
 function stopSound(){

@@ -56,7 +56,7 @@ function feedback(c,result){
    (got?'<div class="compare"><div>Expected'+ar(want)+'</div><div>Sounded like'+ar(got)+'</div></div>':kind==='length'?'<p>Check the length of '+ar(want)+'</p>':'')+
    '<p>'+hint(issue)+'</p>'+
    (t!=null?btn('hearPart('+Number(t.toFixed(2))+')',ic('ear',16)+' My voice near '+Math.max(0,t).toFixed(1)+'s','text'):'')+
-   (kind==='sound'?btn('listen('+register(alphabet.find(x=>x.ar===want)||alphabet[28])+',this)',ic('volume-2',16)+' Letter name','text'):'')+'</div>'
+   (kind==='sound'?btn('listen(register(alphabet['+alphabet.indexOf(alphabet.find(x=>x.ar===want)||alphabet[28])+']),this)',ic('volume-2',16)+' Letter name','text'):'')+'</div>'
   }
   html+=btn('saveProblem('+id+',this)','Save for review','secondary')
  }
