@@ -1,0 +1,17 @@
+{
+  "version": "1.2.0",
+  "code": 3,
+  "inputs": {
+    "android/AndroidManifest.xml": "5ef5bd05243dc4ab57ce60628465868d8af0f9f2",
+    "android/MainActivity.java": "a28968e22c95348eb21e5930ee820e3105413e35",
+    "android/StudyReminder.java": "3fa5382b4816059b1990ff095cd9880ffbf8b82d",
+    "tools/build.ps1": "f3d4ecaed03d422cf234e37f2b6c60e1731e9ab7",
+    "web/engine/model-io.json": "63e44e8069e40474cea8c326d01e000ed4736417",
+    "web/engine/model.int8.onnx": "e7a0f23603d80a8ea7bd3ac4f10eb122b544ad2d",
+    "web/engine/ort-wasm-simd-threaded.mjs": "5843b5ef3e8baf09cbde7feb26d2ec1e16990c37",
+    "web/engine/ort-wasm-simd-threaded.wasm": "80287b5f81cad49da98a4f2922e43b1393201125",
+    "web/engine/ort.wasm.bundle.min.mjs": "0a407373d6079cecae6d618d4db0f833c0cd9f1f",
+    "web/engine/tokens.txt": "5b0ed53f48819bac097568c596c668aa14d21f50",
+    "web/icon192.png": "4ee2798269ce64a5cd0bf50bf80d002660db75fe"
+  }
+}

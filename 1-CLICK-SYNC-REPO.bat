@@ -1,6 +1,6 @@
 @echo off
 setlocal
-title Midad - Sync to GitHub
+title Midad - GitHub sync and Android update check
 pushd "%~dp0" || exit /b 1
 node tools\sync-repo.cjs
 set "result=%errorlevel%"

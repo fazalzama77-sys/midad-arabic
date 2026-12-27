@@ -28,7 +28,7 @@ Use the tour on Today or open Library → Study guide. Progress shows completed 
 
 ## Updating the site
 
-Double-click **1-CLICK-SYNC-REPO.bat** on Windows to check, commit and push project changes to GitHub. The [project guide](CONTEXT.md) explains what gets published, troubleshooting, testing and Android releases.
+Double-click **1-CLICK-SYNC-REPO.bat** on Windows to check, commit and push project changes to GitHub. The launcher also prints an Android installation decision. It builds and signs a local APK automatically for Android changes. The [project guide](CONTEXT.md) explains what gets published, troubleshooting, testing and Android releases.
 
 ## Run locally
 
@@ -38,7 +38,7 @@ Run `node tools/check.cjs` to check the course. For the browser tests, install P
 
 ## Android
 
-The Java wrapper targets Android 15 and supports Android 8.0 and later with a current Android System WebView. On Windows set JAVA_HOME and ANDROID_HOME, install SDK Platform 35 and Build Tools 35.0.0, then run `./tools/build.ps1` from PowerShell. The build creates a local signing key on first use outside this repository. Securely preserve the key and password for future updates. A different key cannot update an existing installation. Install version 1.2 over the existing installation for live updates and optional local study reminders. The wrapper attempts to carry over existing local progress. Keep Android System WebView current.
+The Java wrapper targets Android 15 and supports Android 8.0 and later with a current Android System WebView. On Windows set JAVA_HOME and ANDROID_HOME, install SDK Platform 35 and Build Tools 35.0.0, then run `./tools/build.ps1` from PowerShell. The build needs the original signing key and checks that the signed APK can update the existing app. Securely preserve the key and password for future updates. A different key cannot update an existing installation. Install version 1.2 over the existing installation for live updates and optional local study reminders. The wrapper attempts to carry over existing local progress. Keep Android System WebView current.
 
 ## Sources and terms
 
