@@ -1,0 +1,33 @@
+name: Publish Midad
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: midad-pages
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check course and stamp release
+        run: |
+          node tools/check.cjs
+          node tools/sounds.cjs
+          for file in web/*.js web/engine/listener.mjs; do node --check "$file"; done
+          sed -i "s/__REVISION__/$GITHUB_SHA/g" web/sw.js
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+      - id: pages
+        uses: actions/deploy-pages@v4

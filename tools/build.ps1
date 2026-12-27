@@ -4,7 +4,7 @@ $bt = "$env:ANDROID_HOME\build-tools\35.0.0"
 $android = "$env:ANDROID_HOME\platforms\android-35\android.jar"
 $java = "$env:JAVA_HOME\bin"
 $env:Path = "$java;$env:Path"
-$release = 'Midad-1.0.0.apk'
+$release = 'Midad-1.1.0.apk'
 function Invoke-BuildStep($tool) {
     & $tool @args
     if ($LASTEXITCODE -ne 0) {throw "Build failed in $tool"}

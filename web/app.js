@@ -1,4 +1,5 @@
 'use strict';
+const isAndroidApp=location.hostname==='appassets.androidplatform.net'||navigator.userAgent.includes('MidadAndroid');
 const $=s=>document.querySelector(s), main=$('main'),dialog=$('dialog');
 const ic=(name,size=20)=>'<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">'+icons[name]+'</svg>';
 const ar=(value,cls='')=>'<bdi dir="rtl" lang="ar" class="arabic '+cls+'">'+value+'</bdi>';
@@ -10,15 +11,24 @@ const save=()=>localStorage.setItem(stateKey,JSON.stringify(S));
 const stages=d=>S.steps[d.day]||[],done=d=>stages(d).length===4, current=()=>course.find(d=>!done(d))||course[179];
 const dateKey=(dt=new Date())=>[dt.getFullYear(),dt.getMonth()+1,dt.getDate()].join('-');
 const dateOffset=n=>{const dt=new Date();dt.setDate(dt.getDate()+n);return dt};
-const navs=['Today','Learning path','Practice','Library'],navicons=['house','route','audio-lines','library-big'];
+const navs=['Today','Learning path','Practice','Library','Progress'],navicons=['house','route','audio-lines','library-big','goal'];
 let d=current(),tab=0,step=-1,pos=0,active=[],quiz=[],library=0,phase=d.phase,spot=0,toastId,deck='',audioEl,recording,stream,clip,recId,recTimer,asking=false;
 const refs=[],register=c=>refs.push(c)-1;
 function toast(t){$('#toast').textContent=t;$('#toast').className='show';clearTimeout(toastId);toastId=setTimeout(()=>$('#toast').className='',4300)}
 function streak(){let i=S.history[dateKey()]?0:1,count=0;while(S.history[dateKey(dateOffset(-i++))])count++;return count}
 function topbar(){
  document.body.classList.toggle('large',S.large);
+ document.body.classList.toggle('android',isAndroidApp);
  $('header').innerHTML='<div class="wrap bar">'+btn('go(0)','<img alt="" src="logo.svg">Midad','logo')+
- '<nav>'+navs.map((n,i)=>btn('go('+i+')',ic(navicons[i],19)+'<span>'+n+'</span>',i===tab?'active':'')).join('')+'</nav><div class="actions">'+btn('settings()',ic('flame')+streak()+' day streak','streak')+iconBtn('settings()','settings','Settings')+'</div></div>'
+ '<nav aria-label="Main navigation">'+navs.map((n,i)=>btn('go('+i+')','<span class="navIcon">'+ic(navicons[i],21)+'</span><span>'+n+'</span>',i===tab?'active':'',n)).join('')+'</nav><div class="actions">'+btn('settings()',ic('flame')+streak()+' day streak','streak')+iconBtn('settings()','settings','Settings')+'</div></div>';
+ document.querySelector('nav .active')?.setAttribute('aria-current','page')
+}
+function midadBack(){
+ if(dialog.open){dialog.close();return true}
+ if(step>=0||deck){go(tab,true);return true}
+ if(tab===3&&library!==0){library=0;render();scrollTo(0,0);return true}
+ if(tab||d!==current()){go(0);return true}
+ return false
 }
 function go(n,keep=false){
  closeMedia();dialog.close();tab=n;step=-1;deck='';spot=0;
@@ -28,7 +38,7 @@ function go(n,keep=false){
 function render(){
  refs.length=0;
  if(step>=0||deck){session();return}
- main.innerHTML=[home,pathPage,practice,libraryPage][tab]();
+ main.innerHTML=[home,pathPage,practice,libraryPage,dashboard][tab]();
 }
 function day(n){d=course[n-1];go(0,true)}
 function activities(){
@@ -36,7 +46,7 @@ function activities(){
  return [
  ['book-open',first?'Meet the letters':'Recall & learn',first?'Recognise Alif and Bāʾ':d.day+' · '+d.title,5],
  ['headphones',had?'Listen & read':'Listen & repeat',had?'Find the excerpt in the full narration':d.phase===1?'Hear the pattern in a Quran word':'Hear each sound and say it aloud',5],
- ['mic','Pronunciation practice',had?'Record and check each phrase':'Record your voice and compare',6],
+ ['mic','Pronunciation practice','Get feedback on your Arabic sounds',6],
  ['list-checks','Quick check','Test what you remember',4]
  ]
 }
@@ -44,7 +54,7 @@ function home(){
  const next=[0,1,2,3].find(i=>!stages(d).includes(i))??0;
  return `<section class="hero"><div class="copy"><div class="eyebrow"><span>Day ${d.day} of 180</span><i></i>${phases[d.phase]}</div>
  <h1>${d.title}</h1><p>${d.goal}</p><div class="heroactions">${btn('start('+next+')',(done(d)?'Review lesson':stages(d).length?'Resume lesson':'Start lesson')+ic('arrow-right'),'primary')}${ic('clock-3',17)} 20 min</div></div></section>
- <div class="columns"><section><div class="between heading"><h2>Today’s activities</h2><span>${stages(d).length} of 4 complete</span></div>
+ <div class="orientation">${btn('tour(0)',ic('circle-help',18)+' New here? Take the tour','text')}${btn('go(4)',ic('goal',18)+' My progress','text')}</div><div class="columns"><section><div class="between heading"><h2>Today’s activities</h2><span>${stages(d).length} of 4 complete</span></div>
  <div class="activities">${activities().map(([icon,name,sub,m],i)=>btn('start('+i+')',
  '<span class="tile t'+i+'">'+ic(stages(d).includes(i)?'circle-check-big':icon,24)+'</span><span class="rowtext"><strong>'+name+'</strong><small>'+sub+'</small></span><span class="mins">'+m+' min</span>'+ic('chevron-right',19),'row'+(stages(d).includes(i)?' finished':''))).join('')}</div></section>
  <aside>${weekly()}${spotlight()}</aside></div>
@@ -74,8 +84,8 @@ const words=course.filter(x=>x.phase===2).flatMap(x=>x.cards);
 const uniqueCards=Array.from(new Set(course.flatMap(x=>[...x.cards,x.gloss,x.model].filter(Boolean))));
 function cardKey(c){return uniqueCards.indexOf(c)}
 function practice(){
- return heading('Practice','Choose a short drill. Your daily lesson stays where you left it.')+
- '<div class="grid">'+[['ear','Letter sounds','28 letters and hamza',alphabet],['book-open','Word cards','Quran vocabulary',words],['history','Review mistakes','Quiz items to practise',S.mistakes],['bookmark','Saved cards','Your personal collection',S.saved]].map(([icon,title,desc,items],i)=>btn('openDeck('+i+')','<span class="tile t'+i+'">'+ic(icon,25)+'</span><strong>'+title+'</strong><small>'+desc+' · '+items.length+'</small>','panel stack')).join('')+
+ return heading('Practice','Pick a drill. Use Record on a card for pronunciation feedback.')+
+ '<div class="grid">'+[['ear','Letter sounds','28 letters and hamza',alphabet],['book-open','Word cards','Quran vocabulary',words],['history','Review mistakes','Items to practise',S.mistakes],['bookmark','Saved cards','Your personal collection',S.saved]].map(([icon,title,desc,items],i)=>btn('openDeck('+i+')','<span class="tile t'+i+'">'+ic(icon,25)+'</span><strong>'+title+'</strong><small>'+desc+' · '+items.length+'</small>','panel stack')).join('')+
  '</div><h2>Alphabet</h2><p>Tap a letter for its sound, shape and articulation.</p><div class="letters" dir="rtl">'+alphabet.map((c,i)=>btn('openDeck(0,'+i+')',ar(c.ar)+'<small>'+c.label+'</small>','panel')).join('')+'</div>'
 }
 function openDeck(n,i=0){
@@ -90,17 +100,17 @@ function libraryPage(){
  (library===0?'<h2>Quran & Hadith</h2><p>Open a passage to read it in its lesson.</p>'+course.filter(x=>x.phase>=4).map(x=>btn('day('+x.day+')','<span>Day '+x.day+'</span><strong>'+x.title+(x.cards[0].had?' · Nawawi '+x.cards[0].had:'')+'</strong>'+ic('chevron-right',17),'dayrow')).join(''):
  library===1?rules.map(([name,ref,tip],i)=>'<details><summary>'+name+'</summary><p>'+tip+'</p>'+btn('day('+(61+i)+')','Practise '+ref+' '+ic('arrow-right'),'text')+'</details>').join(''):guide())
 }
-function guide(){return `<article class="panel prose"><h2>How to study</h2><p>Begin on Day 1. Study once on each available day. At 5, 6 or 7 days per week, 180 lessons take about 36, 30 or 26 weeks. Skip a busy day and resume where you stopped. No catch-up session is needed.</p>
+function guide(){return `<article class="panel prose"><h2>How to study</h2>${btn('tour(0)',ic('circle-play')+' Take the tour','text')}${manual()}<p>Begin on Day 1. Study once on each available day. At 5, 6 or 7 days per week, 180 lessons take about 36, 30 or 26 weeks. Skip a busy day and resume where you stopped. No catch-up session is needed.</p>
 <h3>Keep it to 20 minutes</h3><p>Spend 5 minutes recalling and learning, 5 listening or reading, 6 speaking and 4 checking. The timer counts active lesson time. When time is up, stop and resume tomorrow. During recall, revisit material from 1, 3, 7, 14 and 30 lessons ago.</p>
 <h3>Read from the right</h3><p>Follow the dots even when the shape changes. A line under a letter often means a short i. A bar over a Latin vowel means stretch it. The marks ʾ and ʿ stand for hamza and ʿayn. Latin cues are approximate. Use the audio as your model.</p>
 <h3>Check with a teacher</h3><p>Every sixth study day, use speaking time with a qualified teacher. Read unfamiliar lines aloud. Ask them to correct the mouth position, vowel length, nasal sounds and pauses. Repeat one correction at a time. Recording helps you compare but cannot certify accuracy or fluency.</p>
-<h3>Reading sources</h3><p>Quran text from ${external('https://tanzil.net/','Tanzil Project')} · Uthmani v1.1, Ḥafṣ. Audio streams from ${external('https://everyayah.com/','Every Ayah')} (Maḥmūd Khalīl al-Ḥuṣarī) and ${external('https://quran.com/','Quran.com')} (words). Read the basmala separately at the start of a surah where appropriate.</p>
-<p>Hadith excerpts from ${external('https://sunnah.com/nawawi40','Al-Nawawi’s Forty')} via ${external('https://github.com/fawazahmed0/hadith-api','Hadith API')}. Audio from ${external('https://www.farhathashmi.com/hadith-section/arbain-nawawi/hadith-audios/','Al-Huda Media via Farhat Hashmi')}. English cues summarise the selected words. Some Arabic endings are unmarked. Use a teacher for oral reading.</p>
+<h3>Reading sources</h3><p>Quran text from ${external('https://tanzil.net/','Tanzil Project')} · Uthmani v1.1, Ḥafṣ. Maḥmūd Khalīl al-Ḥuṣarī recitations stream for education under ${external('https://alquran.cloud/terms-and-conditions','Al Quran Cloud’s terms')}. Read the basmala separately at the start of a surah where appropriate.</p>
+<p>Hadith excerpts from ${external('https://sunnah.com/nawawi40','Al-Nawawi’s Forty')} via ${external('https://github.com/fawazahmed0/hadith-api','Hadith API')}. External listening page at ${external('https://www.farhathashmi.com/hadith-section/arbain-nawawi/hadith-audios/','Al-Huda Media via Farhat Hashmi')}. English cues summarise the selected words. Some Arabic endings are unmarked. Use a teacher for oral reading.</p>
 <p>${external('https://arabicquick.com/alphabet-chart','Letter and vowel audio chart')}<br>${external('https://corpus.quran.com/','Quranic Arabic Corpus')}<br>${external('https://d1.islamhouse.com/data/en/ih_books/single2/en-tajweed-sahih-international.pdf','An Introduction to Tajweed')}</p>
-<p>Letter recordings by ${external('https://github.com/razunatmohammed88-cyber/arabic-alphabet-audio','razunatmohammed88-cyber')}. Icons by Lucide. Fonts are Amiri, Amiri Quran, Lora and DM Sans. See credits in the distribution.</p></article>`}
+<p>Letter recordings by ${external('https://github.com/razunatmohammed88-cyber/arabic-alphabet-audio','razunatmohammed88-cyber')}. Icons by Lucide. Fonts are Amiri, Amiri Quran, Lora and DM Sans. Pronunciation uses ${external('https://huggingface.co/swaraadam/quran-phoneme-zipformer','Quran-Lab Zipformer')} under its no-profit licence. This app is free and ad-free. See ${external('https://github.com/fazalzama77-sys/midad-arabic/blob/main/CREDITS.md','permissions and credits')}.</p></article>`}
 function modal(html){dialog.innerHTML=iconBtn('dialog.close()','x','Close','close')+html;dialog.showModal();dialog.scrollTop=0}
 function about(){modal(guide())}
 function settings(){
- modal('<h2>Study settings</h2><h3>Days per week</h3><div class="tabs">'+[5,6,7].map(n=>btn('S.goal='+n+';updateSettings()',n+' days',S.goal===n?'primary':'')).join('')+'</div><p>Finish in about '+Math.ceil((180-course.filter(done).length)/S.goal)+' weeks at this pace. Each day takes up to 20 minutes.</p><h3>Arabic text size</h3><div class="tabs">'+[false,true].map(x=>btn('S.large='+x+';updateSettings()',x?'Large':'Standard',S.large===x?'primary':'')).join('')+'</div><h3>On this device</h3><p>Your progress stays in this browser or app. Website and APK progress are separate. Recordings are temporary and stay on this device. Word and verse audio needs internet.</p>'+btn('about()',ic('circle-help')+' Study guide & sources','text'))
+ modal('<h2>Study settings</h2><h3>Days per week</h3><div class="tabs">'+[5,6,7].map(n=>btn('S.goal='+n+';updateSettings()',n+' days',S.goal===n?'primary':'')).join('')+'</div><p>Finish in about '+Math.ceil((180-course.filter(done).length)/S.goal)+' weeks at this pace. Each day takes up to 20 minutes.</p><h3>Arabic text size</h3><div class="tabs">'+[false,true].map(x=>btn('S.large='+x+';updateSettings()',x?'Large':'Standard',S.large===x?'primary':'')).join('')+'</div><h3>On this device</h3><p>Your progress stays in this browser or app. Website and APK progress are separate. Recordings are temporary and stay on this device. Streaming and the first web sound check need internet.</p>'+btn('about()',ic('circle-help')+' Study guide & sources','text'))
 }
 function updateSettings(){save();topbar();if(step<0&&!deck)render();settings()}

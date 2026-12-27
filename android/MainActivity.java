@@ -6,6 +6,9 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Build;
+import android.graphics.Insets;
+import android.view.WindowInsetsController;
 import android.view.View;
 import android.view.WindowInsets;
 import android.webkit.*;
@@ -15,16 +18,22 @@ import java.io.IOException;
 import java.util.Locale;
 
 public final class MainActivity extends Activity {
-    private static final String HOST = "appassets.androidplatform.net";
+    private static final String LEGACY = "https://appassets.androidplatform.net/migrate";
+    private static final String HOME = "https://fazalzama77-sys.github.io/midad-arabic/";
+    private volatile boolean fallback;
+    private String previous;
     private WebView web;
     private PermissionRequest pending;
 
     private static boolean local(Uri uri) {
-        return "https".equals(uri.getScheme()) && HOST.equals(uri.getHost()) && uri.getPort() == -1;
+        return "https".equals(uri.getScheme()) && "fazalzama77-sys.github.io".equals(uri.getHost())
+            && (uri.getPort()==-1 || uri.getPort()==443) && uri.getPath()!=null
+            && uri.getPath().startsWith("/midad-arabic/") && !uri.getPath().contains("..");
     }
 
     private static String type(String name) {
-        if (name.endsWith(".js")) return "application/javascript";
+        if (name.endsWith(".js") || name.endsWith(".mjs")) return "application/javascript";
+        if (name.endsWith(".wasm")) return "application/wasm";
         if (name.endsWith(".woff2")) return "font/woff2";
         if (name.endsWith(".webmanifest")) return "application/manifest+json";
         if (name.endsWith(".svg")) return "image/svg+xml";
@@ -37,6 +46,11 @@ public final class MainActivity extends Activity {
         FrameLayout frame = new FrameLayout(this);
         frame.setBackgroundColor(0xfffffefa);
         frame.setOnApplyWindowInsetsListener((v,insets) -> {
+            if(Build.VERSION.SDK_INT>=30){
+                Insets safe=insets.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout()|WindowInsets.Type.ime());
+                v.setPadding(safe.left,safe.top,safe.right,safe.bottom);
+                return WindowInsets.CONSUMED;
+            }
             v.setPadding(insets.getSystemWindowInsetLeft(), insets.getSystemWindowInsetTop(),
                          insets.getSystemWindowInsetRight(), insets.getSystemWindowInsetBottom());
             return insets.consumeSystemWindowInsets();
@@ -44,8 +58,19 @@ public final class MainActivity extends Activity {
         web = new WebView(this);
         frame.addView(web);
         setContentView(frame);
+        if(Build.VERSION.SDK_INT>=30){
+            getWindow().setDecorFitsSystemWindows(false);
+            int light=WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS | WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS;
+            WindowInsetsController controls=getWindow().getInsetsController();
+            if(controls!=null)controls.setSystemBarsAppearance(light,light);
+        }
+        if(Build.VERSION.SDK_INT>=33){
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::navigateBack);
+        }
         WebSettings ws = web.getSettings();
         ws.setJavaScriptEnabled(true);
+        ws.setUserAgentString(ws.getUserAgentString()+" MidadAndroid/1.1");
         ws.setDomStorageEnabled(true);
         ws.setAllowFileAccess(false);
         ws.setAllowContentAccess(false);
@@ -55,6 +80,34 @@ public final class MainActivity extends Activity {
         ws.setUseWideViewPort(true);
         ws.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         web.setWebViewClient(new WebViewClient(){
+            @Override public void onReceivedError(WebView view, WebResourceRequest req, WebResourceError error) {
+                if(req.isForMainFrame() && local(req.getUrl()) && !fallback){
+                    fallback=true;
+                    view.post(()->view.loadUrl(HOME));
+                }
+            }
+            @Override public void onReceivedHttpError(WebView view, WebResourceRequest req, WebResourceResponse error){
+                if(req.isForMainFrame() && local(req.getUrl()) && !fallback){
+                    fallback=true;
+                    view.post(()->view.loadUrl(HOME));
+                }
+            }
+            @Override public void onPageFinished(WebView view,String url){
+                if (LEGACY.equals(url)) {
+                    view.evaluateJavascript("localStorage.getItem('midad-1')",value->{
+                        previous=value;
+                        view.loadUrl(HOME);
+                    });
+                } else if(local(Uri.parse(url)) && previous!=null && !"null".equals(previous)){
+                    // Copy pre-1.1 progress once, without overwriting an existing live-site record.
+                    String old=previous;
+                    view.evaluateJavascript("(()=>{if(!window.location.href.startsWith('"+HOME+"'))return false;"
+                        +"if(!localStorage.getItem('midad-1')){localStorage.setItem('midad-1',"+old+");return true}return false})()",ok->{
+                         previous=null;
+                         if("true".equals(ok)) view.reload();
+                    });
+                }
+            }
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
                 if (local(uri)) return false;
@@ -68,8 +121,12 @@ public final class MainActivity extends Activity {
             }
             @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
+                if (LEGACY.equals(uri.toString())) return new WebResourceResponse("text/html","UTF-8",
+                        new java.io.ByteArrayInputStream("<!doctype html><title>Midad</title>".getBytes()));
                 if (!local(uri)) return null;
-                String file = uri.getPath();
+                if (!fallback && !uri.getPath().matches("/midad-arabic/engine/(model\\.int8\\.onnx|ort-wasm-simd-threaded\\.wasm)")) return null;
+                String file = uri.getPath().substring("/midad-arabic".length());
+                if (file.equals("/")) file = "/index.html";
                 if (file!=null && file.matches("/[a-zA-Z0-9_./-]+") && !file.contains("..")) {
                     file=file.substring(1);
                     try {
@@ -83,7 +140,9 @@ public final class MainActivity extends Activity {
         web.setWebChromeClient(new WebChromeClient(){
             @Override public void onPermissionRequest(PermissionRequest req) {
                 String[] wanted = req.getResources();
-                if (!local(req.getOrigin()) || wanted.length != 1 || !PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(wanted[0]) || pending!=null) {
+                if (web.getUrl()==null || !local(Uri.parse(web.getUrl())) ||
+                    !"https://fazalzama77-sys.github.io".equals(req.getOrigin().toString().replaceAll("/$","")) ||
+                    wanted.length != 1 || !PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(wanted[0]) || pending!=null) {
                     req.deny(); return;
                 }
                 if (checkSelfPermission(Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED) {
@@ -95,7 +154,7 @@ public final class MainActivity extends Activity {
             }
             @Override public void onPermissionRequestCanceled(PermissionRequest req) { if (pending==req) pending=null; }
         });
-        web.loadUrl("https://"+HOST+"/index.html");
+        web.loadUrl(LEGACY);
     }
     @Override public void onRequestPermissionsResult(int code,String[] permissions,int[] results) {
         super.onRequestPermissionsResult(code, permissions, results);
@@ -106,13 +165,14 @@ public final class MainActivity extends Activity {
             pending=null;
         }
     }
-    @Override public void onBackPressed() {
-        web.evaluateJavascript("(()=>{if(dialog.open){dialog.close();return true}if(step>=0||deck){go(tab,true);return true}if(tab||d!==current()){go(0);return true}return false})()",value->{
+    @Override public void onBackPressed() { navigateBack(); }
+    private void navigateBack() {
+        web.evaluateJavascript("typeof midadBack==='function' && midadBack()",value->{
             if (!"true".equals(value)) moveTaskToBack(true);
         });
     }
     @Override protected void onPause() {
-        web.evaluateJavascript("if(typeof closeMedia==='function'){closeMedia();save()}",null);
+        web.evaluateJavascript("if(typeof save==='function')save()",null);
         web.onPause();super.onPause();
     }
     @Override protected void onResume() {super.onResume();web.onResume();}

@@ -31,8 +31,8 @@ function session(){
  const task=deck||activities()[step][1];
  const instructions=[
  d.focus,
- d.phase===1?'Read the drill three times. Compare with the highlighted pattern in the example word below.':d.cards[0].had?'Listen for the excerpt in the full reading, which includes the narrator. Repeat just the excerpt and check its meaning.':'Play at normal speed. Follow the Arabic with your finger, then repeat twice without the audio.',
- d.day%6===0?'Teacher checkpoint · Read this aloud to a qualified teacher. Ask for one correction and repeat the line twice.':'Read aloud, then play back your voice. Check the mouth position, vowel length and pauses.',
+ d.phase===1?'Read the drill three times. Find the example word in the verse below.':d.cards[0].had?'Open the listening page, choose the Hadith number and find the excerpt. Repeat just the excerpt and check its meaning.':'Play at normal speed. Follow the Arabic with your finger, then repeat twice without the audio.',
+ d.day%6===0?'Teacher checkpoint · Read this aloud to a qualified teacher. Ask for one correction and repeat the line twice.':'Tap Record, read once and tap Stop. Check one sound at a time, then retry.',
  'Choose one answer. You can revisit any question.'
  ];
  let sub=deck?'Read aloud first, then reveal the answer.':instructions[step];
@@ -44,18 +44,19 @@ function session(){
  (step===0&&pos===0&&d.day>1?revision():'')+body+'<div class="between controls">'+previous+forward+'</div></section>'
 }
 function revealNotes(){
- const old=document.querySelector('.card audio'),playing=old&&!old.paused;
+ const old=$('.recorder');
  reveal=true;render();
- if(old){document.querySelector('.card audio')?.replaceWith(old);if(playing)old.play().catch(()=>{})}
+ if(old)$('#playback').closest('.recorder').replaceWith(old);
 }
 function revision(){
  return '<details class="recall" open><summary>Warm up · Recall '+recall(d).length+' past item'+(recall(d).length===1?'':'s')+'</summary><p>Give yourself two minutes. Read each item first, then tap it to check.</p>'+recall(d).map(({item,c})=>'<details><summary>Day '+item.day+' '+ar(c.ar,c.ref?'q':'')+'</summary><p>'+c.label+' · '+c.note+'</p>'+soundButtons(c)+'</details>').join('')+'</details>'
 }
 function soundButtons(c){
- if(c.had&&c.ar.length>0&&d.cards.includes(c)&&!deck)return '<p>Full Hadith '+c.had+' · Al-Huda Media</p><audio style="width:100%" controls preload="none" onplay="stopSound()" src="https://data.alhudamedia.com/Fh/Forty-Hadith-Audio/nawawi'+pad(c.had,2)+'.mp3"></audio>';
+ if(c.had&&d.cards.includes(c))return '<p>'+external('https://www.farhathashmi.com/hadith-section/arbain-nawawi/hadith-audios/','Hear Hadith '+c.had+' on the publisher’s site')+'</p>';
  if(!c.url)return '';
  const i=register(c);
- return '<div class="audio">'+btn('listen('+i+',this)',ic('volume-2')+' Listen','listen')+btn('listen('+i+',this,0.75)','0.75×','secondary','Listen slowly')+'</div>'
+ const label=c.word?'Hear verse · word '+c.word.split(':')[2]:'Listen';
+ return '<div class="audio">'+btn('listen('+i+',this)',ic('volume-2')+' '+label,'listen')+btn('listen('+i+',this,0.75)','0.75×','secondary','Listen slowly')+'</div>'
 }
 function source(c){
  return c.ref?external('https://quran.com/'+c.ref.replace(':','/'),'Quran '+c.ref+' · Tanzil'):c.had?external('https://sunnah.com/nawawi40:'+c.had,'Nawawi '+c.had+' · excerpt'):''
@@ -71,7 +72,7 @@ function study(c){
  (hide?btn('revealNotes()','Show reading notes '+ic('chevron-down',16),'text reveal'):details)+
  '<div class="source">'+source(c)+'</div></div>'+model;
  if(deck==='Review mistakes')block+=btn('mastered('+id+')','I know this now '+ic('check'),'text');
- if(step===2)block+='<div class="panel recorder"><div class="between"><strong>My recording</strong>'+btn('record(this)',ic('mic',17)+' Record','primary')+'</div><div id="playback"><small>Private · up to 45 seconds · discarded when you leave this card</small></div><div class="ratings">How did it sound? '+['Needs work','Comfortable'].map((t,i)=>btn('rate('+i+',this)',t,S.ratings[d.day+"-"+pos]===i?'listen':'secondary')).join('')+'</div></div>';
+ if(step===2||deck)block+=coachPanel(c);
  if(c.had&&!deck&&step===1)block+='<p>Read as ordinary Arabic prose. Ask a teacher about any missing vowel. Use the source link for context.</p>';
  return block
 }
@@ -113,7 +114,7 @@ function questions(lesson){
 }
 function quizView(){
  const q=quiz[pos],choice=S.tests[d.day]?.[pos],answered=choice!==undefined;
- const prompt=q.ear?'Listen, then choose what you heard.':q.rule?'Which cue matches “'+d.title+'”?':q.end?'Which word finishes this reading?':q.field==='ar'?'Choose the Arabic for':q.c.letter?'Which letter is this?':q.c.drill?'How do you read this?':'What does this mean here?';
+ const prompt=q.ear?(q.c.word?'Which word is at the indicated position in this verse?':'Listen, then choose what you heard.'):q.rule?'Which cue matches “'+d.title+'”?':q.end?'Which word finishes this reading?':q.field==='ar'?'Choose the Arabic for':q.c.letter?'Which letter is this?':q.c.drill?'How do you read this?':'What does this mean here?';
  const value=q.end?q.c.ar.split(' ').slice(0,-1).join(' ')+' …':q.c.ar;
  return '<div class="panel question"><strong>'+prompt+'</strong>'+(q.ear?soundButtons(q.c):q.field==='ar'?'<h2>'+q.c.label+'</h2>':ar(value,q.c.ref?'q':''))+
  (q.ear?'<details><summary>Text alternative</summary>'+q.c.label+'</details>':'')+
@@ -153,7 +154,7 @@ function listen(i,b,speed=1){
  a.play().catch(()=>{b.classList.remove('playing');if(audioEl===a)toast('Audio unavailable. Check your connection or open the source link.')})
 }
 function closeMedia(){
- stopSound();clearTimeout(recTimer);recId=Symbol();asking=false;
+ resetCoach();stopSound();clearTimeout(recTimer);recId=Symbol();asking=false;
  if(recording?.state==='recording')recording.stop();
  recording=null;stream?.getTracks().forEach(t=>t.stop());stream=null;
  if(clip)URL.revokeObjectURL(clip);clip=null;
@@ -169,13 +170,13 @@ async function record(b){
  rec.ondataavailable=e=>parts.push(e.data);
  rec.onstop=()=>{
   st.getTracks().forEach(t=>t.stop());if(id!==recId)return;
-  clearTimeout(recTimer);clip=URL.createObjectURL(new Blob(parts,{type:rec.mimeType}));
-  $('#playback').innerHTML='<audio controls src="'+clip+'"></audio>';b.innerHTML=ic('mic',17)+' Retry';
+  clearTimeout(recTimer);attachClip(new Blob(parts,{type:rec.mimeType}));b.innerHTML=ic('mic',17)+' Retry';
+
  };
- rec.start();b.innerHTML=ic('square',16)+' Stop';$('#playback').textContent='Recording…';recTimer=setTimeout(()=>{if(rec.state==='recording')rec.stop()},45000)
+ $('#feedback').innerHTML='';rec.start();b.innerHTML=ic('square',16)+' Stop';$('#playback').textContent='Recording…';recTimer=setTimeout(()=>{if(rec.state==='recording')rec.stop()},45000)
  }catch(e){closeMedia();toast('Microphone unavailable. Allow microphone access or practise aloud without recording.')}
  finally{asking=false}
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stopSound();if(recording?.state==='recording')recording.stop();save()}});
 go(0);
-if('serviceWorker' in navigator&&location.hostname!=='appassets.androidplatform.net')navigator.serviceWorker.register('./sw.js').catch(()=>{});
+

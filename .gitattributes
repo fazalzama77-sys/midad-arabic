@@ -1,0 +1,8 @@
+*.onnx binary
+*.wasm binary
+*.mp3 binary
+*.woff2 binary
+web/engine/LICENSE -text
+web/engine/tokens.txt -text
+web/engine/model-io.json -text
+web/engine/ort* -text

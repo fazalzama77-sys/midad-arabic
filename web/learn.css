@@ -1,0 +1,86 @@
+.orientation{display:flex;justify-content:space-between;gap:8px;margin-top:17px}
+.orientation+.columns{margin-top:22px}
+nav{gap:22px}
+.guide .text,.orientation button{font-size:13px}
+.recorder{text-align:left}
+.recorder .record{gap:6px}
+.recorder p{margin:10px 0;font-size:15px}
+.recorder .ratings{border-top:1px solid var(--line);margin-top:16px;padding-top:16px}
+.recorder .modelNote{display:block;font-size:12px;line-height:1.5;margin-top:12px}
+.result{background:#f8f6ee;border-radius:14px;margin-top:14px;padding:17px}
+.result.match{background:var(--pale)}
+.result h3{font-size:17px}
+.result p{margin:6px 0}
+.result .text{margin:8px 14px 8px 0}
+.correction{margin:12px 0}
+.correction+.correction{padding-top:12px;border-top:1px solid #e7e0d0}
+.correction>.arabic,.correction p .arabic{font-size:calc(24px * var(--ar));display:inline}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center;font-size:13px;margin-top:10px}
+.compare>div{padding:12px 5px 4px;background:#e2f2e8;border-radius:12px}
+.compare>div+div{background:#ffebd7}
+.compare .arabic{line-height:1.75}
+.analyzing{color:var(--green)}
+.tour .tile{margin-bottom:22px}
+.tour p,.prose p{line-height:1.68}
+.tour h2{margin:10px 0}
+.overall,.metric,.report{padding:22px}
+.overall{background:linear-gradient(108deg,#ecf6ed,#f7f1df)}
+.overall progress{margin:18px 0}
+.overall .between{flex-wrap:wrap}
+.metrics{margin:18px 0}
+.metric h2{margin:7px 0}
+.stats{grid-template-columns:1.2fr 1fr;gap:18px;margin-top:18px}
+.stats>div,.stats aside{display:flex;flex-direction:column;gap:18px}
+.report h3:not(:first-child){margin:24px 0 14px}
+.report .dayrow{justify-content:space-between;padding:6px 15px}
+.report .dayrow .arabic{font-size:32px}
+.report .dayrow span{width:auto}
+.report .text{margin-top:12px}
+.graph{display:flex;justify-content:space-between;text-align:center}
+.graph>div{flex:1}
+.graph>div>div{width:48%;height:112px;border-radius:7px;background:#f0f4ee;position:relative;margin:8px auto}
+.graph span{position:absolute;inset:auto 0 0;background:#298670;border-radius:7px}
+.phaseSummary{display:flex;flex-wrap:wrap;justify-content:space-between;width:100%;font-size:15px;row-gap:5px}
+.phaseSummary progress{margin:4px 0 16px;height:6px}
+.phaseSummary:hover{color:var(--green)}
+.report small,.metric small{line-height:1.45}
+@media(min-width:901px) and (max-width:1080px){nav{gap:15px}nav button{font-size:14px;gap:6px}.streak{font-size:12px}.logo{font-size:25px}}
+@media(max-width:900px){nav{gap:0}nav button{width:20%;font-size:11px}.stats{grid-template-columns:1fr}.stats aside{display:flex}}
+@media(max-width:540px){
+ nav button{font-size:10px}.orientation button{font-size:12px;gap:5px}.orientation+.columns{margin-top:17px}
+ .overall,.metric,.report{padding:16px}.metric h2{font-size:22px}
+ .metrics{gap:10px}.recorder h3{font-size:16px}.record{font-size:14px}
+ .overall .between{font-size:13px}.overall h2{font-size:21px}
+ .graph small{font-size:11px}.graph>div>div{width:56%}
+ .result{padding:12px}.recorder .ratings{font-size:13px}
+}
+@media(max-width:370px){nav button{font-size:9px}.orientation button{font-size:11px}.recorder .record{padding:8px}.recorder h3{font-size:15px}.recorder p{font-size:14px}}
+
+
+.navIcon{display:grid;place-items:center}
+.android{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+.android nav{position:fixed;inset:auto 0 0;z-index:4;height:calc(77px + env(safe-area-inset-bottom));padding:4px 5px calc(4px + env(safe-area-inset-bottom));background:#fffefa;border-top:1px solid var(--line);justify-content:space-around;gap:0}
+.android nav button{flex-direction:column;width:20%;gap:3px;font-size:12px;white-space:nowrap;max-width:170px}
+.android nav .active:after{display:none}
+.android nav .navIcon{height:31px;width:58px;border-radius:22px}
+.android nav .active .navIcon{background:#d7eee2;color:#084b3c}
+.android .round,.android .round:not(.tiny){width:44px;height:44px}
+@media(max-width:900px){
+ nav{height:calc(76px + env(safe-area-inset-bottom));box-shadow:0 -4px 22px #193f2c06}
+ nav button{font-size:12px;gap:3px}
+ nav .active:after{display:none}
+ nav .navIcon{height:31px;width:56px;border-radius:22px}
+ nav .active .navIcon{background:#d7eee2;color:#084b3c}
+}
+@media(max-width:540px){
+ nav button,.android nav button{font-size:11px}
+ nav button:nth-child(2)>span:last-child{font-size:0}
+ nav button:nth-child(2)>span:last-child:before{content:'Path';font-size:11px}
+ .recorder .record,.ratings button{min-height:44px}
+}
+@media(max-height:480px){
+ .android nav,nav{height:calc(54px + env(safe-area-inset-bottom))}
+ .android nav button,nav button{font-size:10px;gap:0}
+ .android nav .navIcon,nav .navIcon{height:26px}
+}
+

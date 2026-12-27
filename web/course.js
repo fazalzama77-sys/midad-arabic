@@ -3,12 +3,18 @@ const course=[], phases=['The alphabet','Vowels & joining','Words & grammar','Ta
 const pad=(x,n=3)=>String(x).padStart(n,'0');
 const lines=s=>s.trim().split('\n').map(r=>r.trim().split('|'));
 const add=(phase,title,goal,cards,focus='')=>course.push({day:course.length+1,phase,title,goal,cards,focus});
+function recitation(ref){
+ const offsets={1:0,2:7,16:1901,49:4612,53:4784};
+ const [s,n]=ref.split(':').map(Number);
+ const base=offsets[s]??[5948,5967,5993,6023,6043,6058,6079,6090,6098,6106,6125,6130,6138,6146,6157,6168,6176,6179,6188,6193,6197,6204,6207,6213,6216,6221,6225,6230][s-87];
+ return 'https://cdn.islamic.network/quran/audio/128/ar.husary/'+(base+n)+'.mp3'
+}
 function ayah(ref,note='Follow the line from right to left. Repeat after the reciter, then try alone.'){
- return {ar:verses[ref],label:'Quran '+ref,note,ref,url:'https://everyayah.com/data/Husary_64kbps/'+ref.split(':').map(x=>pad(x)).join('')+'.mp3'}
+ return {ar:verses[ref],label:'Quran '+ref,note,ref,url:recitation(ref)}
 }
 function word(key,label,note){
  const [s,v,w]=key.split(':'),ref=s+':'+v;
- return {ar:verses[ref].split(' ')[w-1],label,note,ref,word:key,url:'https://audio.qurancdn.com/wbw/'+key.split(':').map(x=>pad(x)).join('_')+'.mp3'}
+ return {ar:verses[ref].split(' ')[w-1],label,note,ref,word:key,url:recitation(ref)}
 }
 const letterData=lines(`
 ا|Alif|One upright stroke. In بَا it lengthens a to ā. The catch at the start of أَ is hamza, carried on alif.

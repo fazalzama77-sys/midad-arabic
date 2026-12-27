@@ -22,23 +22,27 @@ Use a qualified teacher for oral correction, especially at every sixth lesson. T
 
 ## Privacy and connectivity
 
-Progress and bookmarks are stored locally in the browser or Android WebView. There is no cross-device sync. Clearing site or app data removes progress. Microphone access is optional. Temporary recordings stay on the device and are discarded when leaving the card. The web app caches lessons, fonts and letter audio after the first successful installation. The Android app bundles these resources. External audio and links require a connection and contact their respective hosts.
+Progress and bookmarks stay in the current browser or Android app. There is no account or cross-device sync. Recordings are temporary. The pronunciation coach uses a local worker, never a voice upload. The first web check downloads about 85 MB of model and runtime files, cached when space allows. The APK bundles the model and a fallback copy of lessons. Verse audio and publisher links require internet.
+
+Use the tour on Today or open Library → Study guide. Progress shows completed activities, time, estimated work left, quiz answers, sound checks and the next lesson. The sound model can miss errors, especially isolated letters and short syllables. It is not a tajweed assessor.
 
 ## Run locally
 
-Serve the static files with `python -m http.server 4791 --bind 127.0.0.1 --directory web`. Visit [localhost](http://127.0.0.1:4791/). No build step is required for the website. Publish the contents of `web/` as the Pages branch. Change the service worker cache version when updating assets.
+Serve the static files with `python -m http.server 4791 --bind 127.0.0.1 --directory web`. Visit [localhost](http://127.0.0.1:4791/). A push to `main` runs [.github/workflows/pages.yml](.github/workflows/pages.yml), checks the course and publishes `web/` to GitHub Pages. The deployment stamps the service worker with the commit ID. A running app checks at launch, on focus, on reconnection and every 30 seconds while visible. Updates wait for deployment, network availability and a safe moment outside a recording. Replace the Android package separately if the Java wrapper or permissions change.
 
 Run `node tools/check.cjs` to check the course. For the browser tests, install Playwright with `npm install --no-save playwright`, use installed Chrome, start the server and run `node tools/test.cjs`. The tests use a temporary browser profile and simulated microphone. An optional argument selects the deployed URL.
 
 ## Android
 
-The Java wrapper targets Android 15 and supports Android 8.0 and later with a current Android System WebView. On Windows set JAVA_HOME and ANDROID_HOME, install SDK Platform 35 and Build Tools 35.0.0, then run `./tools/build.ps1` from PowerShell. The build creates a local signing key on first use outside this repository. Securely preserve the key and password for future updates. A different key cannot update an existing installation.
+The Java wrapper targets Android 15 and supports Android 8.0 and later with a current Android System WebView. On Windows set JAVA_HOME and ANDROID_HOME, install SDK Platform 35 and Build Tools 35.0.0, then run `./tools/build.ps1` from PowerShell. The build creates a local signing key on first use outside this repository. Securely preserve the key and password for future updates. A different key cannot update an existing installation. Install version 1.1 over 1.0 to enable live updates. The wrapper attempts to carry over existing local progress. Keep Android System WebView current.
 
-## Sources and credits
+## Sources and terms
+
+Read [CREDITS.md](CREDITS.md) for permissions. The speech model requires this app to remain free and non-commercial. See also `node tools/sounds.cjs` and `node tools/voice-test.cjs` for comparison and playback tests.
 
 - Quran verses from [Tanzil Project](https://tanzil.net/), Uthmani v1.1. The complete copyright notice is in [verses.js](web/verses.js). Verse selections omit the separate prefatory basmala outside 1:1. Do not alter the Quran text.
-- Verse recordings by Maḥmūd Khalīl al-Ḥuṣarī streamed from [Every Ayah](https://everyayah.com/). Individual words streamed from [Quran.com](https://quran.com/).
-- Selected Arabic excerpts from [al-Nawawi’s Forty](https://sunnah.com/nawawi40) via [Hadith API](https://github.com/fawazahmed0/hadith-api). Full readings streamed from [Al-Huda Media via Farhat Hashmi](https://www.farhathashmi.com/hadith-section/arbain-nawawi/hadith-audios/). Reading introductions and wording can differ between narrations.
+- Quran audio is streamed by verse through Al Quran Cloud. The listening link for Hadith opens the publisher’s own page.
+- Arabic Hadith excerpts come from the classical collection of al-Nawawi via the Hadith API.
 - Articulation and tajweed references include [Understand Quran](https://understandquran.com/) and [An Introduction to Tajweed](https://d1.islamhouse.com/data/en/ih_books/single2/en-tajweed-sahih-international.pdf).
 - Letter recordings from [Arabic alphabet audio](https://github.com/razunatmohammed88-cyber/arabic-alphabet-audio). Icons from [Lucide](https://lucide.dev/). Locally hosted fonts include DM Sans, Lora, Amiri and Amiri Quran. See [licence notices](web/credits/).
 - The original landscape and branding are included in the project. Regenerating the art optionally uses @resvg/resvg-js, Lucide Static and FFmpeg. Normal deployment uses the packaged assets.

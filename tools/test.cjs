@@ -10,7 +10,7 @@ await p.goto(url);
 await p.evaluate(()=>navigator.serviceWorker.ready);console.log('service worker ready');
 for(let width of [320,360,390,768,912,1280]){
  await p.setViewportSize({width,height:844});
- const overflow=await p.evaluate(()=>{const bad=[];for(let i=0;i<4;i++){go(i);if(document.body.scrollWidth>innerWidth)bad.push(i)}go(0);return bad});
+ const overflow=await p.evaluate(()=>{const bad=[];for(let i=0;i<5;i++){go(i);if(document.body.scrollWidth>innerWidth)bad.push(i)}go(0);return bad});
  assert.deepStrictEqual(overflow,[],'Main page width '+width)
 }
 await p.setViewportSize({width:390,height:844});
@@ -32,8 +32,9 @@ await click('nav button:nth-child(3)');await click('.stack:nth-child(4)');await 
 console.log('day completion, fake microphone recording/playback, saved quiz, bookmark, settings, library ok');
 for(let day of [61,37,133]){
  await p.evaluate(day=>{window.day(day);start(1)},day);
- await click(day===133?'.card audio':'.card .audio button');
- if(day===133)await p.evaluate(()=>document.querySelector('.card audio').play());
+ if(day===133){assert.match(await p.locator('.card a').first().getAttribute('href'),/farhathashmi/);continue}
+ await click('.card .audio button');
+
  await p.waitForFunction(()=> (audioEl||document.querySelector('.card audio'))?.currentTime>0);
  console.log('audio plays',day)
 }
