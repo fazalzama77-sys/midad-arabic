@@ -76,7 +76,7 @@ function cardKey(c){return uniqueCards.indexOf(c)}
 function practice(){
  return heading('Practice','Choose a short drill. Your daily lesson stays where you left it.')+
  '<div class="grid">'+[['ear','Letter sounds','28 letters and hamza',alphabet],['book-open','Word cards','Quran vocabulary',words],['history','Review mistakes','Quiz items to practise',S.mistakes],['bookmark','Saved cards','Your personal collection',S.saved]].map(([icon,title,desc,items],i)=>btn('openDeck('+i+')','<span class="tile t'+i+'">'+ic(icon,25)+'</span><strong>'+title+'</strong><small>'+desc+' · '+items.length+'</small>','panel stack')).join('')+
- '<h2>Alphabet</h2><p>Tap a letter for its sound, shape and articulation.</p><div class="letters" dir="rtl">'+alphabet.map((c,i)=>btn('openDeck(0,'+i+')',ar(c.ar)+'<small>'+c.label+'</small>','panel')).join('')+'</div>'
+ '</div><h2>Alphabet</h2><p>Tap a letter for its sound, shape and articulation.</p><div class="letters" dir="rtl">'+alphabet.map((c,i)=>btn('openDeck(0,'+i+')',ar(c.ar)+'<small>'+c.label+'</small>','panel')).join('')+'</div>'
 }
 function openDeck(n,i=0){
  active=[alphabet,words,S.mistakes.map(id=>uniqueCards[id]),S.saved.map(id=>uniqueCards[id])][n].filter(Boolean);

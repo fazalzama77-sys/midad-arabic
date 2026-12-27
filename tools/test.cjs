@@ -8,6 +8,12 @@ p.on('pageerror',e=>{errors.push(e);console.error(e)});p.on('console',m=>{if(m.t
 p.setDefaultTimeout(10000);
 await p.goto(url);
 await p.evaluate(()=>navigator.serviceWorker.ready);console.log('service worker ready');
+for(let width of [320,360,390,768,912,1280]){
+ await p.setViewportSize({width,height:844});
+ const overflow=await p.evaluate(()=>{const bad=[];for(let i=0;i<4;i++){go(i);if(document.body.scrollWidth>innerWidth)bad.push(i)}go(0);return bad});
+ assert.deepStrictEqual(overflow,[],'Main page width '+width)
+}
+await p.setViewportSize({width:390,height:844});
 const click=s=>p.locator(s).first().click(),next=()=>click('.controls .primary');
 await click('.hero button');await click('.card .round');await click('.card .audio button');
 await p.waitForFunction(()=>audioEl&&audioEl.currentTime>0);await next();await next();
