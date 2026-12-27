@@ -1,14 +1,14 @@
 'use strict';
-const nativeReminders=/MidadAndroid\/(1\.[2-9]|[2-9])/.test(navigator.userAgent);
+const nativeControls=/MidadAndroid\/(1\.[2-9]|[2-9])/.test(navigator.userAgent);
 const weekdays=['MO','TU','WE','TH','FR','SA','SU'];
 function reminderControls(){
- if(isAndroidApp&&!nativeReminders)return '<h3>Study reminders</h3><p>Install Android version 1.2 or later to set local notifications.</p>';
+ if(isAndroidApp&&!nativeControls)return '<h3>Study reminders</h3><p>Install Android version 1.2 or later to set local notifications.</p>';
  const plan=/^([01]\d|2[0-3]):[0-5]\d$/.test(S.reminder?.time)?S.reminder:{time:'19:00',mask:(1<<S.goal)-1};
- return '<section class="reminder"><h3>Study reminders</h3><p>'+(nativeReminders?'Choose when to receive a quiet notification. Android may delay it to save battery.':'Select your study days and import the downloaded event into your calendar. Your calendar controls alerts and cancellation.')+
+ return '<section class="reminder"><h3>Study reminders</h3><p>'+(nativeControls?'Choose when to receive a quiet notification. Android may delay it to save battery.':'Select your study days and import the downloaded event into your calendar. Your calendar controls alerts and cancellation.')+
  '</p><label>Local time <input type="time" id="when" required value="'+plan.time+'"></label><div class="weekdays">'+weekdays.map((name,i)=>'<label><input type="checkbox" value="'+(1<<i)+'" '+(plan.mask&(1<<i)?'checked':'')+'><span>'+name+'</span></label>').join('')+'</div>'+
- btn('scheduleStudy()',nativeReminders?'Save reminder':'Download calendar event','secondary')+
- (nativeReminders?btn('location.href=\'midad://reminder/off\'','Turn off','text'):'')+
- '<p id="reminderStatus" role="status">'+(nativeReminders?(plan===S.reminder?'Reminder scheduled for '+plan.time:'Off'):'')+'</p></section>'
+ btn('scheduleStudy()',nativeControls?'Save reminder':'Download calendar event','secondary')+
+ (nativeControls?btn('location.href=\'midad://reminder/off\'','Turn off','text'):'')+
+ '<p id="reminderStatus" role="status">'+(nativeControls?(plan===S.reminder?'Reminder scheduled for '+plan.time:'Off'):'')+'</p></section>'
 }
 function reminderResult(time,mask,status){
  if(status==='saved')S.reminder={time,mask};else delete S.reminder;
@@ -19,7 +19,7 @@ function reminderResult(time,mask,status){
 function scheduleStudy(){
  const time=$('#when').value,mask=[...document.querySelectorAll('.weekdays input:checked')].reduce((sum,e)=>sum+Number(e.value),0);
  if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)||!mask){$('#reminderStatus').textContent='Select a time and at least one day.';return}
- if(nativeReminders){location.href='midad://reminder/'+time+'/'+mask;return}
+ if(nativeControls){location.href='midad://reminder/'+time+'/'+mask;return}
  const first=new Date(),[h,m]=time.split(':').map(Number);
  first.setHours(h,m,0,0);
  while(first<=new Date()||!(mask&(1<<((first.getDay()+6)%7))))first.setDate(first.getDate()+1);

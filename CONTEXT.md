@@ -52,9 +52,10 @@ Install Chrome and Playwright (`npm install --no-save playwright`). Start the si
 node tools/navigation-test.cjs
 node tools/test.cjs
 node tools/voice-test.cjs
+node tools/cache-test.cjs
 node tools/update-test.cjs
 ```
 
-The first three accept a site URL as an argument. They use fresh browser profiles. The voice test uses recorded letter examples. The update test serves two simulated deployments under the GitHub Pages path.
+The first four accept a site URL as an argument. They use fresh browser profiles. The voice test uses recorded letter examples. The update test serves two simulated deployments under the GitHub Pages path.
 
 Set JAVA_HOME and ANDROID_HOME and install Platform 35 and Build Tools 35.0.0. Run `./tools/build.ps1` in PowerShell. The local release is Midad-1.2.0.apk, package com.fazalzama.midad, version code 3. Preserve the original signing key outside Git. Install the signed update over the existing app to retain data. For future releases increment the manifest version and change the output name in the build script. Verify the signature, check an upgrade on an Android phone, allow and deny the microphone and notifications, test a reminder, system Back, offline reopening and live updates.

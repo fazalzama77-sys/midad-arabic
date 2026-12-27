@@ -15,7 +15,7 @@ async function clearStudyCache(button){
  let channel,timer;
  try{
   save();
-  if(nativeReminders)location.href='midad://cache/clear';
+  if(nativeControls)location.href='midad://cache/clear';
   show('Refreshing offline lessons…');
   const reg=await navigator.serviceWorker.getRegistration();
   if(!reg?.active)return show('The offline app is still preparing. Try again in a moment.');
