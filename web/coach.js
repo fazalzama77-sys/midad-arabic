@@ -98,7 +98,7 @@ async function checkClip(){
    feedback(c,SpeechCheck.assess(c,data.tokens))
   };
   listener.onerror=fail;killTimer=setTimeout(fail,180000);
-  listener.postMessage({id,pcm},[pcm.buffer])
+  listener.postMessage({id,pcm,short:!!(c.letter||c.drill)},[pcm.buffer])
  }catch(e){fail()}
 }
 function attachClip(blob){

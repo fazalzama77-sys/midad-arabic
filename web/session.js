@@ -164,9 +164,9 @@ async function record(b){
  if(recording?.state==='recording'){recording.stop();return}
  if(asking)return;closeMedia();const id=recId;asking=true;
  try{
- const st=await navigator.mediaDevices.getUserMedia({audio:true});
+ const st=await navigator.mediaDevices.getUserMedia({audio:{noiseSuppression:false,echoCancellation:false,autoGainControl:false}});
  if(id!==recId){st.getTracks().forEach(t=>t.stop());return}
- stream=st;const parts=[],rec=recording=new MediaRecorder(st);
+ stream=st;const parts=[],rec=recording=new MediaRecorder(st,{audioBitsPerSecond:128000});
  rec.ondataavailable=e=>parts.push(e.data);
  rec.onstop=()=>{
   st.getTracks().forEach(t=>t.stop());if(id!==recId)return;

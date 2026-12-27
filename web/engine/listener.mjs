@@ -61,9 +61,9 @@ function features(samples){
  }
  return out
 }
-export async function transcribe(pcm){
+export async function transcribe(pcm,shift=0){
  await init();
- const lead=3200,signal=new Float32Array(lead+pcm.length+16000);
+ const lead=3200-shift,signal=new Float32Array(lead+pcm.length+16000);
  signal.set(pcm,lead);
  const x=features(signal);
  const {chunkFrames,chunkShift,featureDim,vocabSize,states,blankId}=io;
@@ -93,9 +93,21 @@ export async function transcribe(pcm){
  }
  return tokens
 }
+// Short recordings are sensitive to the alignment of the first 40 ms frame.
+// Check staggered frame origins and abstain if no two runs support the onset.
+async function shortTake(pcm){
+ const runs=[];
+ for(const shift of [0,240,560]){
+  const tokens=await transcribe(pcm,shift);
+  const onset=tokens.find(t=>/[ءبتثجحخدذرزسشصضطظعغفقكلمنهوي]/.test(t.s));
+  if(onset&&onset.p>.45)runs.push({tokens,onset})
+ }
+ const agreed=runs.filter(a=>runs.some(b=>a!==b&&a.onset.s[0]===b.onset.s[0]));
+ return agreed.sort((a,b)=>b.onset.p-a.onset.p)[0]?.tokens||[]
+}
 if(typeof WorkerGlobalScope!=='undefined'&&self instanceof WorkerGlobalScope){
- self.onmessage=async({data:{id,pcm}})=>{
-  try{const tokens=await transcribe(pcm);self.postMessage({id,tokens})}
+ self.onmessage=async({data:{id,pcm,short}})=>{
+  try{const tokens=short&&pcm.length<80000?await shortTake(pcm):await transcribe(pcm);self.postMessage({id,tokens})}
   catch(e){self.postMessage({id,error:e.message})}
  }
 }

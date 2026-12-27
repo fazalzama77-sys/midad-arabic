@@ -85,6 +85,7 @@ const SpeechCheck=(()=>{
   if(c.letter){
    // Letter names are short and often ambiguous. Only check the opening sound.
    if(first.b==='ع'&&c.ar==='ا'&&voice[1]?.b==='ل')return result;
+   if(voice.length===2&&voice[1].b==='ف'&&!['ق','ك'].includes(first.b))return result;
    if(first.b===expected.b&&first.p>.69){
     if(voice.length<units.length-1||voice.length>units.length+1)return result;
     if(units.length>=3&&matches<2)return result;
